@@ -11,8 +11,7 @@
 /* own browser, "나의 단어 남기기" also writes to a Google Sheet through a */
 /* Google Apps Script Web App — see js/community-config.js and            */
 /* backend/community-words-apps-script.gs. Until that URL is filled in,    */
-/* submissions just save to localStorage as before. The nine seed entries  */
-/* below are placeholders standing in for real participation.              */
+/* submissions just save to localStorage as before.                       */
 /* ---------------------------------------------------------------------- */
 (() => {
   const section = document.getElementById("community");
@@ -41,22 +40,6 @@
     "image/Logo/Artboard 7 copy 162x.png",
     "image/Logo/Artboard 7 copy 172x.png",
     "image/Logo/Artboard 7 copy 182x.png",
-  ];
-
-  /* Placeholder entries — nobody has left a word yet, so these stand in for
-     real participation until the form below starts collecting some. Fixed
-     (not randomized) positions/sizes so the field looks the same on every
-     load; only the size varies per entry, the planets themselves stay put. */
-  const SEED_WORDS = [
-    { nickname: "holo", word: "나만의 서사", story: "아주 조금씩 무엇이든 쌓아간다면 나만의 서사를 쓸 수 있을까.", x: 50, y: 44, size: 46 },
-    { nickname: "", word: "다정", story: "서툴러도 다정하게 건넨 말 한마디가 오늘 하루를 버티게 했다.", x: 76, y: 22, size: 36 },
-    { nickname: "모모", word: "괜찮아", story: "괜찮다는 말을 나에게 가장 많이 해주고 싶은 요즘이다.", x: 20, y: 30, size: 39 },
-    { nickname: "산책자", word: "쉼표", story: "마침표 대신 쉼표를 찍으며 천천히 걸어가 보기로 했다.", x: 85, y: 52, size: 33 },
-    { nickname: "노을", word: "온기", story: "차가운 손을 잡아준 그 온기를 오래도록 기억하고 싶다.", x: 14, y: 66, size: 43 },
-    { nickname: "둥이", word: "용기", story: "작은 용기 하나가 어제와는 다른 오늘을 만들어 주었다.", x: 62, y: 74, size: 38 },
-    { nickname: "별자리", word: "기다림", story: "기다림의 시간도 결국 나를 채워가는 과정이라 믿는다.", x: 37, y: 86, size: 32 },
-    { nickname: "라일락", word: "안녕", story: "안녕이라는 인사가 이렇게 다정할 수 있다는 걸 요즘 배운다.", x: 8, y: 46, size: 40 },
-    { nickname: "혼자", word: "그러려니", story: "그러려니, 하고 넘기는 연습이 나를 조금 더 자유롭게 해주었다.", x: 90, y: 84, size: 35 },
   ];
 
   const STORAGE_KEY = "holoCommunityWords";
@@ -161,12 +144,6 @@
     return btn;
   }
 
-  SEED_WORDS.forEach((entry, i) => {
-    const node = buildNode({ ...entry, id: `seed-${i}`, logo: LOGOS[i % LOGOS.length] });
-    lastLogo = node.logo;
-    renderNode(node);
-  });
-
   const saved = loadSaved();
   saved.forEach((entry) => {
     const node = buildNode(entry);
@@ -175,7 +152,7 @@
   });
 
   /* Shared words from the Google Sheet, layered on top of the instant
-     seed+local render above. Skipped entirely (no request at all) when
+     local render above. Skipped entirely (no request at all) when
      SHARED_SCRIPT_URL is empty, i.e. the backend hasn't been set up yet. */
   async function loadSharedWords() {
     if (!SHARED_SCRIPT_URL) return;
@@ -191,7 +168,7 @@
       });
     } catch (err) {
       // Backend unreachable (offline, URL not deployed yet, etc.) — the
-      // field still shows seeds + this browser's own local submissions.
+      // field still shows this browser's own local submissions.
     }
   }
   loadSharedWords();
