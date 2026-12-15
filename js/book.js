@@ -236,8 +236,9 @@ document.addEventListener("DOMContentLoaded", () => {
       mobileScrollSupport: false,
       flippingTime: 700,
     });
-    transparentCanvasBackground();
     pageFlip.loadFromImages(BOOK_PAGES.slice(0, BOOK_INITIAL_PAGE_BUDGET));
+    // Must come after loadFromImages — that's where StPageFlip creates its renderer.
+    transparentCanvasBackground();
     sharpenCanvas();
     pageFlip.on("flip", updateControls);
     pageFlip.on("changeOrientation", updateCoverMask);
