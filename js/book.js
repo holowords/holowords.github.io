@@ -190,6 +190,23 @@ document.addEventListener("DOMContentLoaded", () => {
     ui.resizeCanvas();
   }
 
+  /* StPageFlip's canvas renderer wipes every frame by filling the WHOLE
+     canvas white (CanvasRender.clear). The canvas spans the full frame
+     width, but on mobile the page is height-limited (.book-frame
+     max-height) and so narrower than the canvas — leaving white bars on
+     either side of the page. Clearing to transparent instead lets the
+     dark page background show through there. */
+  function transparentCanvasBackground() {
+    const render = pageFlip.getRender();
+    render.clear = function () {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.restore();
+    };
+  }
+
   function initFlipbook() {
     if (pageFlip) return;
     pageFlip = new St.PageFlip(flipEl, {
@@ -219,6 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mobileScrollSupport: false,
       flippingTime: 700,
     });
+    transparentCanvasBackground();
     pageFlip.loadFromImages(BOOK_PAGES.slice(0, BOOK_INITIAL_PAGE_BUDGET));
     sharpenCanvas();
     pageFlip.on("flip", updateControls);

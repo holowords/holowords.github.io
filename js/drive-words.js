@@ -4,7 +4,7 @@
    which also means all three re-ran this same paginated fetch on every
    single page load. Session-cached below so navigating between them in one
    visit only hits Drive once. */
-const DRIVE_WORDS_CACHE_KEY = "driveWordsCache";
+const DRIVE_WORDS_CACHE_KEY = "driveWordsCache_v2"; // bumped when the cached image URL format changes
 const DRIVE_WORDS_CACHE_TTL = 5 * 60 * 1000; // 5 min — long enough to cover browsing between pages, short enough that a word added to the folder shows up again soon.
 
 async function fetchDriveWords() {
@@ -52,8 +52,13 @@ async function fetchDriveWordsUncached() {
          (~200px column, see .words-grid), `imageLarge` for the much bigger
          detail-panel view (see openPanel in words.js) — requesting w1600
          for every grid thumbnail was the slow part, since dozens load at
-         once but only one panel image ever loads at a time. */
-      image: `https://drive.google.com/thumbnail?id=${f.id}&sz=w480`,
-      imageLarge: `https://drive.google.com/thumbnail?id=${f.id}&sz=w1200`,
+         once but only one panel image ever loads at a time.
+         Points straight at lh3.googleusercontent.com — drive.google.com/thumbnail
+         only redirects there, and that redirect breaks on iOS (Safari/KakaoTalk
+         in-app) due to cookie blocking / Google login state. `fallback` keeps
+         the old URL in case the direct one ever fails. */
+      image: `https://lh3.googleusercontent.com/d/${f.id}=w480`,
+      imageLarge: `https://lh3.googleusercontent.com/d/${f.id}=w1200`,
+      fallback: `https://drive.google.com/thumbnail?id=${f.id}&sz=w480`,
     }));
 }

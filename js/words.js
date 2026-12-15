@@ -379,6 +379,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const img = document.createElement("img");
       img.className = "words-grid__image";
       img.src = word.image;
+      if (word.fallback) img.addEventListener("error", () => { img.src = word.fallback; }, { once: true });
       img.alt = word.title;
       img.loading = "lazy";
       imageWrap.appendChild(img);
@@ -480,6 +481,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const img = document.createElement("img");
     img.className = "word-panel__image";
     img.src = word.imageLarge || word.image;
+    if (word.fallback) img.addEventListener("error", () => { img.src = word.fallback; }, { once: true });
     img.alt = word.title;
     img.loading = "lazy";
     panelBody.appendChild(img);
