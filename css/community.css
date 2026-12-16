@@ -114,9 +114,38 @@
   pointer-events: auto;
 }
 
-#community.community--expanded .community-overlay {
+/* Hidden overlay must stop catching taps — the children's own
+   pointer-events:auto above would otherwise keep the invisible intro
+   swallowing clicks on planets parked behind it. */
+#community.community--expanded .community-overlay,
+#community.community--expanded .community-overlay > * {
   opacity: 0;
   pointer-events: none;
+}
+
+/* CTA dock — the CTA starts centered under the intro, then moves here
+   (bottom center) the first time a planet is tapped and stays put. */
+.community-cta-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 6;
+}
+
+.community-cta-dock .community-cta {
+  animation: community-cta-dock-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes community-cta-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .community-intro {
@@ -457,6 +486,15 @@
 
   .community-overlay {
     gap: 18px;
+  }
+
+  .community-cta-dock {
+    bottom: 20px;
+  }
+
+  .community-cta-dock .community-cta {
+    padding: 11px 22px;
+    font-size: 14px;
   }
 
   .community-zoom {

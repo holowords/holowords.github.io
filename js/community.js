@@ -144,34 +144,84 @@
     return btn;
   }
 
-  const saved = loadSaved();
-  saved.forEach((entry) => {
-    const node = buildNode(entry);
-    renderNode(node);
-    lastLogo = node.logo;
-  });
+  /* Everything is drawn in one pass so the field never shows "just this
+     browser's own 2 words" first and then pops in the rest. The last
+     shared list is cached locally, so repeat visits render the full field
+     instantly and only redraw if the sheet has actually changed. On a
+     first visit (no cache) we wait for the sheet, with a timeout fallback
+     so a dead backend never leaves the field empty. */
+  const SHARED_CACHE_KEY = "holoCommunitySharedCache";
+  const SHARED_TIMEOUT_MS = 8000;
+  let renderedSignature = null;
 
-  /* Shared words from the Google Sheet, layered on top of the instant
-     local render above. Skipped entirely (no request at all) when
-     SHARED_SCRIPT_URL is empty, i.e. the backend hasn't been set up yet. */
-  async function loadSharedWords() {
-    if (!SHARED_SCRIPT_URL) return;
+  function entryKey(entry) {
+    return entry.id || `${entry.word}|${entry.story}`;
+  }
+
+  function mergeEntries(shared) {
+    const seen = new Set(shared.map(entryKey));
+    return shared.concat(loadSaved().filter((e) => !seen.has(entryKey(e))));
+  }
+
+  function renderAll(list) {
+    const signature = list.map(entryKey).join("\n");
+    if (signature === renderedSignature) return;
+    renderedSignature = signature;
+    field.innerHTML = "";
+    placed.length = 0;
+    renderedIds.clear();
+    list.forEach((entry) => {
+      const node = buildNode(entry);
+      renderNode(node);
+      lastLogo = node.logo;
+    });
+  }
+
+  function loadSharedCache() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SHARED_CACHE_KEY) || "null");
+      return Array.isArray(raw) ? raw : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveSharedCache(list) {
+    try {
+      localStorage.setItem(SHARED_CACHE_KEY, JSON.stringify(list));
+    } catch (err) {
+      // Cache is only a speed-up; ignore storage failures.
+    }
+  }
+
+  async function loadWords() {
+    if (!SHARED_SCRIPT_URL) {
+      renderAll(loadSaved());
+      return;
+    }
+
+    const cached = loadSharedCache();
+    let fallbackTimer = null;
+    if (cached) {
+      renderAll(mergeEntries(cached));
+    } else {
+      fallbackTimer = setTimeout(() => renderAll(loadSaved()), SHARED_TIMEOUT_MS);
+    }
+
     try {
       const res = await fetch(SHARED_SCRIPT_URL, { cache: "no-store" });
       const list = await res.json();
-      if (!Array.isArray(list)) return;
-      list.forEach((entry) => {
-        if (entry.id && renderedIds.has(entry.id)) return;
-        const node = buildNode(entry);
-        renderNode(node);
-        lastLogo = node.logo;
-      });
+      if (!Array.isArray(list)) throw new Error("bad payload");
+      saveSharedCache(list);
+      clearTimeout(fallbackTimer);
+      renderAll(mergeEntries(list));
     } catch (err) {
-      // Backend unreachable (offline, URL not deployed yet, etc.) — the
-      // field still shows this browser's own local submissions.
+      // Backend unreachable — show whatever we have right away.
+      clearTimeout(fallbackTimer);
+      if (!cached) renderAll(loadSaved());
     }
   }
-  loadSharedWords();
+  loadWords();
 
   /* ---------------------------------------------------------------------- */
   /* Pan + zoom — pointer events cover mouse drag, single-finger touch pan, */
@@ -339,6 +389,13 @@
     if (expanded === value) return;
     expanded = value;
     section.classList.toggle("community--expanded", value);
+    // First planet tap: move the CTA from under the intro text to the
+    // bottom dock, where it then stays for the rest of the visit.
+    if (value) {
+      const ctaBtn = document.getElementById("community-cta");
+      const dock = document.getElementById("community-cta-dock");
+      if (ctaBtn && dock && ctaBtn.parentElement !== dock) dock.appendChild(ctaBtn);
+    }
     const [cx, cy] = clampPan(tx, ty);
     tx = cx;
     ty = cy;
