@@ -20,6 +20,20 @@
    already resolved. */
 const BOOKCASE_ITEMS = [
   {
+    "title": "무지의 즐거움",
+    "author": "우치다 다쓰루",
+    "genre": [
+      "인문/철학"
+    ],
+    "startDate": "2026-12-08",
+    "endDate": "2026-12-12",
+    "cover": "image/bookcase/무지의-즐거움.jpg",
+    "pages": 266,
+    "memo": "어떻게 지적 탐구를 할 수 있을지 다양한 방면으로 제안한다.",
+    "quotes": null,
+    "spineColor": null
+  },
+  {
     "title": "바깥은 여름",
     "author": "김애란",
     "genre": [
